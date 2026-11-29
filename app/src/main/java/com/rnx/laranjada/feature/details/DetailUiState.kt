@@ -22,9 +22,9 @@ data class DetailUiState(
     val hasVideo: Boolean = false,
     val watchProgress: WatchProgressUi? = null,
     val seasons: List<SeasonUi> = emptyList(),
-    val comingSoon: Boolean = false,
     val locked: Boolean = false,
-    val accessMessage: String = ""
+    val accessMessage: String = "",
+    val comingSoon: Boolean = false
 ) {
     val isSeries: Boolean
         get() =
