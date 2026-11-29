@@ -45,6 +45,13 @@ object HomeMapper {
                     )
                 ),
 
+            comingSoon =
+                mapComingSoon(
+                    json.optJSONArray(
+                        "coming_soon"
+                    )
+                ),
+
             contentSections =
                 mapSections(
                     json.optJSONArray(
@@ -281,6 +288,88 @@ object HomeMapper {
         }
 
         return emptyList()
+    }
+
+    private fun mapComingSoon(
+        array: JSONArray?
+    ): List<MediaItemUi> {
+        if (
+            array == null
+        ) {
+            return emptyList()
+        }
+
+        return buildList {
+            for (
+            index in
+            0 until array.length()
+            ) {
+                val item =
+                    array.optJSONObject(
+                        index
+                    )
+                        ?: continue
+
+                val uuid =
+                    item.optNullableString(
+                        "uuid"
+                    )
+                        ?: continue
+
+                val contentType =
+                    item.optNullableString(
+                        "content_type"
+                    )
+                        ?: continue
+
+                add(
+                    MediaItemUi(
+                        title =
+                            item.optNullableString(
+                                "title"
+                            )
+                                ?: "",
+
+                        subtitle =
+                            "",
+
+                        imageUrl =
+                            MediaUrlResolver.resolve(
+                                item.optNullableString(
+                                    "image_url"
+                                )
+                            ),
+
+                        progress =
+                            null,
+
+                        gradientColors =
+                            defaultGradient(
+                                600 +
+                                        index
+                            ),
+
+                        uuid =
+                            uuid,
+
+                        contentType =
+                            contentType,
+
+                        comingSoon =
+                            item.optBoolean(
+                                "coming_soon",
+                                true
+                            ),
+
+                        locked =
+                            false,
+
+                        accessMessage =
+                            ""
+                    )
+                )
+            }
+        }
     }
 
     private fun mapSections(
