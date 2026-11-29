@@ -72,6 +72,9 @@ import com.rnx.laranjada.core.design.theme.LaranjadaSurface
 import com.rnx.laranjada.core.design.theme.LaranjadaSurfaceLight
 import com.rnx.laranjada.core.design.theme.LaranjadaText
 import com.rnx.laranjada.feature.details.components.DetailFavoriteActionsRow
+import com.rnx.laranjada.feature.catalog.components.ComingSoonBadge
+import com.rnx.laranjada.feature.catalog.components.ComingSoonBackgroundColor
+import com.rnx.laranjada.feature.catalog.components.ComingSoonContentColor
 import com.rnx.laranjada.feature.catalog.components.ContentLockIcon
 import com.rnx.laranjada.feature.home.MediaItemUi
 import com.rnx.laranjada.feature.home.components.HomeBottomBar
@@ -113,15 +116,32 @@ fun DetailScreen(
     var selectedTab by
     remember(
         uiState.uuid,
-        uiState.isSeries
+        uiState.isSeries,
+        uiState.comingSoon
     ) {
         mutableStateOf(
-            if (uiState.isSeries) {
+            if (
+                uiState.isSeries &&
+                !uiState.comingSoon
+            ) {
                 DetailTab.Episodes
             } else {
                 DetailTab.Suggestions
             }
         )
+    }
+
+    LaunchedEffect(
+        uiState.comingSoon
+    ) {
+        if (
+            uiState.comingSoon &&
+            selectedTab ==
+            DetailTab.Episodes
+        ) {
+            selectedTab =
+                DetailTab.Suggestions
+        }
     }
 
     LaunchedEffect(
@@ -3834,32 +3854,156 @@ private fun DetailAccessNotice(
     uiState: DetailUiState,
     isTablet: Boolean
 ) {
-    if (
-        !uiState.locked ||
-        uiState.accessMessage.isBlank()
-    ) {
-        return
+    when {
+        uiState.comingSoon -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        bottom =
+                            if (isTablet) {
+                                14.dp
+                            } else {
+                                12.dp
+                            }
+                    ),
+                verticalAlignment =
+                    Alignment.CenterVertically,
+                horizontalArrangement =
+                    Arrangement.spacedBy(
+                        8.dp
+                    )
+            ) {
+                ComingSoonBadge()
+
+                Text(
+                    text =
+                        uiState.accessMessage
+                            .ifBlank {
+                                "Este conteúdo estará disponível em breve no Laranjada."
+                            },
+
+                    color =
+                        Color.White.copy(
+                            alpha = 0.90f
+                        ),
+
+                    fontSize =
+                        if (isTablet) {
+                            14.sp
+                        } else {
+                            13.sp
+                        },
+
+                    lineHeight =
+                        if (isTablet) {
+                            19.sp
+                        } else {
+                            18.sp
+                        },
+
+                    fontWeight =
+                        FontWeight.SemiBold
+                )
+            }
+        }
+
+        uiState.locked &&
+        uiState.accessMessage.isNotBlank() -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        bottom =
+                            if (isTablet) {
+                                14.dp
+                            } else {
+                                12.dp
+                            }
+                    ),
+                verticalAlignment =
+                    Alignment.CenterVertically,
+                horizontalArrangement =
+                    Arrangement.spacedBy(
+                        8.dp
+                    )
+            ) {
+                ContentLockIcon()
+
+                Text(
+                    text =
+                        uiState.accessMessage,
+
+                    color =
+                        Color(0xFFFFD62C),
+
+                    fontSize =
+                        if (isTablet) {
+                            14.sp
+                        } else {
+                            13.sp
+                        },
+
+                    lineHeight =
+                        if (isTablet) {
+                            19.sp
+                        } else {
+                            18.sp
+                        },
+
+                    fontWeight =
+                        FontWeight.SemiBold
+                )
+            }
+        }
     }
+}
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                bottom = if (isTablet) 14.dp else 12.dp
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(
-            8.dp
-        )
+@Composable
+private fun ComingSoonPrimaryAction(
+    modifier: Modifier = Modifier,
+    isTablet: Boolean
+) {
+    Box(
+        modifier =
+            modifier
+                .height(
+                    if (isTablet) {
+                        56.dp
+                    } else {
+                        52.dp
+                    }
+                )
+                .clip(
+                    RoundedCornerShape(
+                        7.dp
+                    )
+                )
+                .background(
+                    ComingSoonBackgroundColor
+                ),
+        contentAlignment =
+            Alignment.Center
     ) {
-        ContentLockIcon()
-
         Text(
-            text = uiState.accessMessage,
-            color = Color(0xFFFFD62C),
-            fontSize = if (isTablet) 14.sp else 13.sp,
-            lineHeight = if (isTablet) 19.sp else 18.sp,
-            fontWeight = FontWeight.SemiBold
+            text =
+                "EM PROCESSAMENTO",
+
+            color =
+                ComingSoonContentColor,
+
+            fontSize =
+                if (isTablet) {
+                    17.sp
+                } else {
+                    16.sp
+                },
+
+            fontWeight =
+                FontWeight.ExtraBold,
+
+            letterSpacing =
+                1.8.sp
         )
     }
 }
@@ -4060,6 +4204,7 @@ private fun ContinueEpisodeInfo(
 @Composable
 private fun DetailTabs(
     isSeries: Boolean,
+    comingSoon: Boolean,
     selectedTab: DetailTab,
     isTablet: Boolean,
     horizontalPadding: Dp,
@@ -4067,7 +4212,8 @@ private fun DetailTabs(
 ) {
     val tabs =
         if (
-            isSeries
+            isSeries &&
+            !comingSoon
         ) {
             listOf(
                 DetailTab.Episodes to
