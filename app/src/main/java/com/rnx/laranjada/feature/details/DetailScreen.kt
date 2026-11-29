@@ -1048,124 +1048,143 @@ private fun TabletPortraitHeroContent(
             isTablet = true
         )
 
-        Button(
-            onClick =
-                onPlayClick,
-
-            enabled =
-                uiState.canPlay,
-
-            modifier =
-                Modifier
-                    .widthIn(
-                        max =
-                            620.dp
-                    )
-                    .fillMaxWidth()
-                    .height(
-                        60.dp
-                    ),
-
-            shape =
-                RoundedCornerShape(
-                    7.dp
-                ),
-
-            colors =
-                ButtonDefaults
-                    .buttonColors(
-                        containerColor =
-                            Color.White,
-
-                        contentColor =
-                            Color.Black,
-
-                        disabledContainerColor =
-                            Color.White.copy(
-                                alpha =
-                                    0.28f
-                            ),
-
-                        disabledContentColor =
-                            Color.Black.copy(
-                                alpha =
-                                    0.55f
-                            )
-                    )
+        if (
+            uiState.comingSoon
         ) {
-            Icon(
-                imageVector =
-                    Icons.Rounded.PlayArrow,
-
-                contentDescription =
-                    null,
-
+            ComingSoonPrimaryAction(
                 modifier =
-                    Modifier.size(
-                        31.dp
-                    )
-            )
+                    Modifier
+                        .widthIn(
+                            max =
+                                620.dp
+                        )
+                        .fillMaxWidth(),
 
+                isTablet =
+                    true
+            )
+        } else {
+            Button(
+                onClick =
+                    onPlayClick,
+    
+                enabled =
+                    uiState.canPlay,
+    
+                modifier =
+                    Modifier
+                        .widthIn(
+                            max =
+                                620.dp
+                        )
+                        .fillMaxWidth()
+                        .height(
+                            60.dp
+                        ),
+    
+                shape =
+                    RoundedCornerShape(
+                        7.dp
+                    ),
+    
+                colors =
+                    ButtonDefaults
+                        .buttonColors(
+                            containerColor =
+                                Color.White,
+    
+                            contentColor =
+                                Color.Black,
+    
+                            disabledContainerColor =
+                                Color.White.copy(
+                                    alpha =
+                                        0.28f
+                                ),
+    
+                            disabledContentColor =
+                                Color.Black.copy(
+                                    alpha =
+                                        0.55f
+                                )
+                        )
+            ) {
+                Icon(
+                    imageVector =
+                        Icons.Rounded.PlayArrow,
+    
+                    contentDescription =
+                        null,
+    
+                    modifier =
+                        Modifier.size(
+                            31.dp
+                        )
+                )
+    
+                Spacer(
+                    modifier =
+                        Modifier.width(
+                            9.dp
+                        )
+                )
+    
+                Text(
+                    text =
+                        if (
+                            uiState.hasWatchProgress
+                        ) {
+                            "CONTINUAR"
+                        } else {
+                            "ASSISTIR"
+                        },
+    
+                    fontSize =
+                        20.sp,
+    
+                    fontWeight =
+                        FontWeight.ExtraBold,
+    
+                    letterSpacing =
+                        3.sp
+                )
+            }
+    
             Spacer(
                 modifier =
-                    Modifier.width(
-                        9.dp
+                    Modifier.height(
+                        12.dp
                     )
             )
-
-            Text(
-                text =
-                    if (
-                        uiState.hasWatchProgress
-                    ) {
-                        "CONTINUAR"
-                    } else {
-                        "ASSISTIR"
-                    },
-
-                fontSize =
-                    20.sp,
-
-                fontWeight =
-                    FontWeight.ExtraBold,
-
-                letterSpacing =
-                    3.sp
-            )
-        }
-
-        Spacer(
-            modifier =
-                Modifier.height(
-                    12.dp
+    
+            Box(
+                modifier =
+                    Modifier
+                        .widthIn(
+                            max =
+                                620.dp
+                        )
+                        .fillMaxWidth(),
+    
+                contentAlignment =
+                    Alignment.CenterStart
+            ) {
+                DetailFavoriteActionsRow(
+                    contentType =
+                        uiState.contentTypeForApi,
+    
+                    contentUuid =
+                        uiState.uuid,
+    
+                    hasWatchProgress =
+                        uiState.hasWatchProgress,
+    
+                    onRestartClick =
+                        onRestartClick
                 )
-        )
-
-        Box(
-            modifier =
-                Modifier
-                    .widthIn(
-                        max =
-                            620.dp
-                    )
-                    .fillMaxWidth(),
-
-            contentAlignment =
-                Alignment.CenterStart
-        ) {
-            DetailFavoriteActionsRow(
-                contentType =
-                    uiState.contentTypeForApi,
-
-                contentUuid =
-                    uiState.uuid,
-
-                hasWatchProgress =
-                    uiState.hasWatchProgress,
-
-                onRestartClick =
-                    onRestartClick
-            )
+            }
+    
+    
         }
 
         Spacer(
@@ -2550,112 +2569,128 @@ private fun LandscapeHeroContent(
             isTablet = true
         )
 
-        Row(
-            verticalAlignment =
-                Alignment.CenterVertically,
-
-            horizontalArrangement =
-                Arrangement.spacedBy(
-                    12.dp
-                )
+        if (
+            uiState.comingSoon
         ) {
-            Button(
-                onClick =
-                    onPlayClick,
-
+            ComingSoonPrimaryAction(
                 modifier =
-                    Modifier
-                        .width(
-                            245.dp
-                        )
-                        .height(
-                            54.dp
-                        ),
-
-                enabled =
-                    uiState.canPlay,
-
-                shape =
-                    RoundedCornerShape(
-                        7.dp
+                    Modifier.width(
+                        245.dp
                     ),
 
-                colors =
-                    ButtonDefaults
-                        .buttonColors(
-                            containerColor =
-                                Color.White,
-
-                            contentColor =
-                                Color.Black,
-
-                            disabledContainerColor =
-                                Color.White.copy(
-                                    alpha =
-                                        0.28f
-                                ),
-
-                            disabledContentColor =
-                                Color.Black.copy(
-                                    alpha =
-                                        0.55f
-                                )
-                        )
+                isTablet =
+                    true
+            )
+        } else {
+            Row(
+                verticalAlignment =
+                    Alignment.CenterVertically,
+    
+                horizontalArrangement =
+                    Arrangement.spacedBy(
+                        12.dp
+                    )
             ) {
-                Icon(
-                    imageVector =
-                        Icons.Rounded.PlayArrow,
-
-                    contentDescription =
-                        null,
-
+                Button(
+                    onClick =
+                        onPlayClick,
+    
                     modifier =
-                        Modifier.size(
-                            28.dp
-                        )
-                )
-
-                Spacer(
-                    modifier =
-                        Modifier.width(
+                        Modifier
+                            .width(
+                                245.dp
+                            )
+                            .height(
+                                54.dp
+                            ),
+    
+                    enabled =
+                        uiState.canPlay,
+    
+                    shape =
+                        RoundedCornerShape(
                             7.dp
-                        )
-                )
-
-                Text(
-                    text =
-                        if (
-                            uiState.hasWatchProgress
-                        ) {
-                            "CONTINUAR"
-                        } else {
-                            "ASSISTIR"
-                        },
-
-                    fontSize =
-                        18.sp,
-
-                    fontWeight =
-                        FontWeight.ExtraBold,
-
-                    letterSpacing =
-                        2.5.sp
+                        ),
+    
+                    colors =
+                        ButtonDefaults
+                            .buttonColors(
+                                containerColor =
+                                    Color.White,
+    
+                                contentColor =
+                                    Color.Black,
+    
+                                disabledContainerColor =
+                                    Color.White.copy(
+                                        alpha =
+                                            0.28f
+                                    ),
+    
+                                disabledContentColor =
+                                    Color.Black.copy(
+                                        alpha =
+                                            0.55f
+                                    )
+                            )
+                ) {
+                    Icon(
+                        imageVector =
+                            Icons.Rounded.PlayArrow,
+    
+                        contentDescription =
+                            null,
+    
+                        modifier =
+                            Modifier.size(
+                                28.dp
+                            )
+                    )
+    
+                    Spacer(
+                        modifier =
+                            Modifier.width(
+                                7.dp
+                            )
+                    )
+    
+                    Text(
+                        text =
+                            if (
+                                uiState.hasWatchProgress
+                            ) {
+                                "CONTINUAR"
+                            } else {
+                                "ASSISTIR"
+                            },
+    
+                        fontSize =
+                            18.sp,
+    
+                        fontWeight =
+                            FontWeight.ExtraBold,
+    
+                        letterSpacing =
+                            2.5.sp
+                    )
+                }
+    
+                DetailFavoriteActionsRow(
+                    contentType =
+                        uiState.contentTypeForApi,
+    
+                    contentUuid =
+                        uiState.uuid,
+    
+                    hasWatchProgress =
+                        uiState.hasWatchProgress,
+    
+                    onRestartClick =
+                        onRestartClick
                 )
             }
-
-            DetailFavoriteActionsRow(
-                contentType =
-                    uiState.contentTypeForApi,
-
-                contentUuid =
-                    uiState.uuid,
-
-                hasWatchProgress =
-                    uiState.hasWatchProgress,
-
-                onRestartClick =
-                    onRestartClick
-            )
+    
+    
         }
 
         if (
@@ -3648,130 +3683,156 @@ private fun DetailMainInfo(
             isTablet = isTablet
         )
 
-        Button(
-            onClick =
-                onPlayClick,
-
-            modifier =
-                Modifier
-                    .widthIn(
-                        max =
-                            actionMaxWidth
-                    )
-                    .fillMaxWidth()
-                    .height(
-                        if (
-                            isTablet
-                        ) {
-                            60.dp
-                        } else {
-                            56.dp
-                        }
-                    ),
-
-            enabled =
-                uiState.canPlay,
-
-            shape =
-                RoundedCornerShape(
-                    7.dp
-                ),
-
-            colors =
-                ButtonDefaults
-                    .buttonColors(
-                        containerColor =
-                            Color.White,
-
-                        contentColor =
-                            Color.Black,
-
-                        disabledContainerColor =
-                            Color.White.copy(
-                                alpha =
-                                    0.28f
-                            ),
-
-                        disabledContentColor =
-                            Color.Black.copy(
-                                alpha =
-                                    0.55f
-                            )
-                    )
+        if (
+            uiState.comingSoon
         ) {
-            Icon(
-                imageVector =
-                    Icons.Rounded.PlayArrow,
-
-                contentDescription =
-                    null,
-
+            ComingSoonPrimaryAction(
                 modifier =
-                    Modifier.size(
-                        if (
-                            isTablet
-                        ) {
-                            32.dp
-                        } else {
-                            30.dp
-                        }
-                    )
+                    Modifier
+                        .widthIn(
+                            max =
+                                actionMaxWidth
+                        )
+                        .fillMaxWidth(),
+
+                isTablet =
+                    isTablet
             )
 
             Spacer(
                 modifier =
-                    Modifier.width(
-                        8.dp
+                    Modifier.height(
+                        16.dp
                     )
             )
-
-            Text(
-                text =
-                    if (
-                        uiState.hasWatchProgress
-                    ) {
-                        "CONTINUAR"
-                    } else {
-                        "ASSISTIR"
-                    },
-
-                fontSize =
-                    if (
-                        isTablet
-                    ) {
-                        22.sp
-                    } else {
-                        21.sp
-                    },
-
-                fontWeight =
-                    FontWeight.ExtraBold,
-
-                letterSpacing =
-                    3.sp
-            )
-        }
-
-        Spacer(
-            modifier =
-                Modifier.height(
-                    16.dp
+        } else {
+            Button(
+                onClick =
+                    onPlayClick,
+    
+                modifier =
+                    Modifier
+                        .widthIn(
+                            max =
+                                actionMaxWidth
+                        )
+                        .fillMaxWidth()
+                        .height(
+                            if (
+                                isTablet
+                            ) {
+                                60.dp
+                            } else {
+                                56.dp
+                            }
+                        ),
+    
+                enabled =
+                    uiState.canPlay,
+    
+                shape =
+                    RoundedCornerShape(
+                        7.dp
+                    ),
+    
+                colors =
+                    ButtonDefaults
+                        .buttonColors(
+                            containerColor =
+                                Color.White,
+    
+                            contentColor =
+                                Color.Black,
+    
+                            disabledContainerColor =
+                                Color.White.copy(
+                                    alpha =
+                                        0.28f
+                                ),
+    
+                            disabledContentColor =
+                                Color.Black.copy(
+                                    alpha =
+                                        0.55f
+                                )
+                        )
+            ) {
+                Icon(
+                    imageVector =
+                        Icons.Rounded.PlayArrow,
+    
+                    contentDescription =
+                        null,
+    
+                    modifier =
+                        Modifier.size(
+                            if (
+                                isTablet
+                            ) {
+                                32.dp
+                            } else {
+                                30.dp
+                            }
+                        )
                 )
-        )
-
-        DetailFavoriteActionsRow(
-            contentType =
-                uiState.contentTypeForApi,
-
-            contentUuid =
-                uiState.uuid,
-
-            hasWatchProgress =
-                uiState.hasWatchProgress,
-
-            onRestartClick =
-                onRestartClick
-        )
+    
+                Spacer(
+                    modifier =
+                        Modifier.width(
+                            8.dp
+                        )
+                )
+    
+                Text(
+                    text =
+                        if (
+                            uiState.hasWatchProgress
+                        ) {
+                            "CONTINUAR"
+                        } else {
+                            "ASSISTIR"
+                        },
+    
+                    fontSize =
+                        if (
+                            isTablet
+                        ) {
+                            22.sp
+                        } else {
+                            21.sp
+                        },
+    
+                    fontWeight =
+                        FontWeight.ExtraBold,
+    
+                    letterSpacing =
+                        3.sp
+                )
+            }
+    
+            Spacer(
+                modifier =
+                    Modifier.height(
+                        16.dp
+                    )
+            )
+    
+            DetailFavoriteActionsRow(
+                contentType =
+                    uiState.contentTypeForApi,
+    
+                contentUuid =
+                    uiState.uuid,
+    
+                hasWatchProgress =
+                    uiState.hasWatchProgress,
+    
+                onRestartClick =
+                    onRestartClick
+            )
+    
+    
+        }
 
         if (
             uiState.isSeries &&
