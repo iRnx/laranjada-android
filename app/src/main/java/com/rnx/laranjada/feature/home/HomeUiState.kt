@@ -8,9 +8,9 @@ data class HomeUiState(
     val categories: List<CategoryUi>,
     val selectedCategoryIndex: Int,
     val continueWatching: List<ContinueWatchingUi>,
-    val comingSoon: List<MediaItemUi> = emptyList(),
     val contentSections: List<HomeContentSectionUi>,
-    val collections: List<CollectionUi>
+    val collections: List<CollectionUi>,
+    val comingSoon: List<MediaItemUi> = emptyList()
 )
 
 data class HeroBannerUi(
@@ -92,9 +92,9 @@ data class MediaItemUi(
     val gradientColors: List<Color>,
     val uuid: String,
     val contentType: String,
-    val comingSoon: Boolean = false,
     val locked: Boolean = false,
-    val accessMessage: String = ""
+    val accessMessage: String = "",
+    val comingSoon: Boolean = false
 )
 
 data class CollectionUi(
