@@ -515,6 +515,51 @@ fun HomeScreen(
                     }
                 }
 
+                if (
+                    uiState.comingSoon
+                        .isNotEmpty()
+                ) {
+                    item {
+                        SectionHeader(
+                            title =
+                                "Em breve",
+
+                            modifier =
+                                Modifier.padding(
+                                    horizontal =
+                                        sectionHorizontalPadding
+                                ),
+
+                            showSeeAll =
+                                false
+                        )
+
+                        Spacer(
+                            modifier =
+                                Modifier.height(
+                                    6.dp
+                                )
+                        )
+
+                        ResponsiveMediaCarousel(
+                            items =
+                                uiState.comingSoon,
+
+                            isTablet =
+                                isTablet,
+
+                            cardWidth =
+                                mediaCardWidth,
+
+                            horizontalPadding =
+                                sectionHorizontalPadding,
+
+                            onMediaClick =
+                                onMediaClick
+                        )
+                    }
+                }
+
                 /*
                  * SEÇÕES
                  */
