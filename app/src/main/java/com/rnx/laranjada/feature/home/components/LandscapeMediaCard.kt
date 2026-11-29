@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.rnx.laranjada.feature.catalog.components.ComingSoonBadge
 import com.rnx.laranjada.feature.catalog.components.ContentLockIcon
 import com.rnx.laranjada.feature.home.MediaItemUi
 
@@ -106,27 +107,52 @@ fun LandscapeMediaCard(
                     )
         )
 
-        if (item.locked) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(
-                        androidx.compose.ui.graphics.Color.Black.copy(
-                            alpha = 0.20f
+        when {
+            item.comingSoon -> {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            androidx.compose.ui.graphics.Color.Black.copy(
+                                alpha = 0.16f
+                            )
                         )
-                    )
-            )
+                )
 
-            ContentLockIcon(
-                modifier = Modifier
-                    .align(
-                        androidx.compose.ui.Alignment.BottomStart
-                    )
-                    .padding(
-                        start = 8.dp,
-                        bottom = 8.dp
-                    )
-            )
+                ComingSoonBadge(
+                    modifier = Modifier
+                        .align(
+                            androidx.compose.ui.Alignment.BottomStart
+                        )
+                        .padding(
+                            start = 8.dp,
+                            bottom = 8.dp
+                        )
+                )
+            }
+
+            item.locked -> {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            androidx.compose.ui.graphics.Color.Black.copy(
+                                alpha = 0.20f
+                            )
+                        )
+                )
+
+                ContentLockIcon(
+                    modifier = Modifier
+                        .align(
+                            androidx.compose.ui.Alignment.BottomStart
+                        )
+                        .padding(
+                            start = 8.dp,
+                            bottom = 8.dp
+                        )
+                )
+            }
         }
     }
 }
