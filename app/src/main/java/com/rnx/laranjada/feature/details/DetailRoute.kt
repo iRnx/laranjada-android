@@ -154,77 +154,85 @@ fun DetailRoute(
                     onAccountClick,
 
                 onPlayClick = {
-                    val continueItem =
-                        viewModel
-                            .continueWatchingItem
-
                     if (
-                        continueItem != null
+                        !uiState.comingSoon
                     ) {
-                        onPlayClick(
-                            continueItem
-                                .contentType
-                                .trim()
-                                .lowercase(),
-
-                            continueItem
-                                .contentUuid,
-
-                            continueItem
-                                .seriesUuid
-                                .orEmpty(),
-
-                            continueItem
-                                .positionSeconds
-                                .coerceAtLeast(
-                                    0L
-                                )
-                        )
-                    } else if (
-                        uiState.isSeries
-                    ) {
-                        val firstEpisode =
-                            uiState
-                                .firstAvailableEpisode
+                        val continueItem =
+                            viewModel
+                                .continueWatchingItem
 
                         if (
-                            firstEpisode != null
+                            continueItem != null
                         ) {
                             onPlayClick(
-                                "episode",
-                                firstEpisode.uuid,
+                                continueItem
+                                    .contentType
+                                    .trim()
+                                    .lowercase(),
+
+                                continueItem
+                                    .contentUuid,
+
+                                continueItem
+                                    .seriesUuid
+                                    .orEmpty(),
+
+                                continueItem
+                                    .positionSeconds
+                                    .coerceAtLeast(
+                                        0L
+                                    )
+                            )
+                        } else if (
+                            uiState.isSeries
+                        ) {
+                            val firstEpisode =
+                                uiState
+                                    .firstAvailableEpisode
+
+                            if (
+                                firstEpisode != null
+                            ) {
+                                onPlayClick(
+                                    "episode",
+                                    firstEpisode.uuid,
+                                    uiState.uuid,
+                                    0L
+                                )
+                            }
+                        } else {
+                            onPlayClick(
+                                "movie",
                                 uiState.uuid,
+                                "",
                                 0L
                             )
                         }
-                    } else {
-                        onPlayClick(
-                            "movie",
-                            uiState.uuid,
-                            "",
-                            0L
-                        )
                     }
                 },
 
                 onRestartClick = {
-                    viewModel
-                        .restartContinueWatching {
-                                item ->
+                    if (
+                        !uiState.comingSoon
+                    ) {
+                        viewModel
+                            .restartContinueWatching {
+                                    item ->
 
-                            onPlayClick(
-                                item.contentType
-                                    .trim()
-                                    .lowercase(),
+                                onPlayClick(
+                                    item.contentType
+                                        .trim()
+                                        .lowercase(),
 
-                                item.contentUuid,
+                                    item.contentUuid,
 
-                                item.seriesUuid
-                                    .orEmpty(),
+                                    item.seriesUuid
+                                        .orEmpty(),
 
-                                0L
-                            )
-                        }
+                                    0L
+                                )
+                            }
+                    }
                 },
 
                 onFavoriteClick =

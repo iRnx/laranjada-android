@@ -53,6 +53,7 @@ object DetailMapper {
                 json.optNullableString("hls_url")
             ),
             hasVideo = json.optBoolean("has_video", false),
+            comingSoon = json.optBoolean("coming_soon", false),
             locked = json.optBoolean("is_locked", false),
             accessMessage = json
                 .optJSONObject("watch_access")

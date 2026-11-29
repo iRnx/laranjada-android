@@ -23,7 +23,8 @@ data class DetailUiState(
     val watchProgress: WatchProgressUi? = null,
     val seasons: List<SeasonUi> = emptyList(),
     val locked: Boolean = false,
-    val accessMessage: String = ""
+    val accessMessage: String = "",
+    val comingSoon: Boolean = false
 ) {
     val isSeries: Boolean
         get() =
@@ -42,7 +43,8 @@ data class DetailUiState(
 
     val hasWatchProgress: Boolean
         get() =
-            watchProgress != null &&
+            !comingSoon &&
+                    watchProgress != null &&
                     watchProgress.progress > 0f
 
     /*
@@ -92,6 +94,12 @@ data class DetailUiState(
      */
     val canPlay: Boolean
         get() {
+            if (
+                comingSoon
+            ) {
+                return false
+            }
+
             return if (
                 isSeries
             ) {

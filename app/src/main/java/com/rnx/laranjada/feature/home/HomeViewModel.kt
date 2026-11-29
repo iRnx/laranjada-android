@@ -36,6 +36,7 @@ class HomeViewModel(
             categories = emptyList(),
             selectedCategoryIndex = 0,
             continueWatching = emptyList(),
+            comingSoon = emptyList(),
             contentSections = emptyList(),
             collections = emptyList()
         )

@@ -72,6 +72,9 @@ import com.rnx.laranjada.core.design.theme.LaranjadaSurface
 import com.rnx.laranjada.core.design.theme.LaranjadaSurfaceLight
 import com.rnx.laranjada.core.design.theme.LaranjadaText
 import com.rnx.laranjada.feature.details.components.DetailFavoriteActionsRow
+import com.rnx.laranjada.feature.catalog.components.ComingSoonBadge
+import com.rnx.laranjada.feature.catalog.components.ComingSoonBackgroundColor
+import com.rnx.laranjada.feature.catalog.components.ComingSoonContentColor
 import com.rnx.laranjada.feature.catalog.components.ContentLockIcon
 import com.rnx.laranjada.feature.home.MediaItemUi
 import com.rnx.laranjada.feature.home.components.HomeBottomBar
@@ -113,15 +116,32 @@ fun DetailScreen(
     var selectedTab by
     remember(
         uiState.uuid,
-        uiState.isSeries
+        uiState.isSeries,
+        uiState.comingSoon
     ) {
         mutableStateOf(
-            if (uiState.isSeries) {
+            if (
+                uiState.isSeries &&
+                !uiState.comingSoon
+            ) {
                 DetailTab.Episodes
             } else {
                 DetailTab.Suggestions
             }
         )
+    }
+
+    LaunchedEffect(
+        uiState.comingSoon
+    ) {
+        if (
+            uiState.comingSoon &&
+            selectedTab ==
+            DetailTab.Episodes
+        ) {
+            selectedTab =
+                DetailTab.Suggestions
+        }
     }
 
     LaunchedEffect(
@@ -383,6 +403,9 @@ fun DetailScreen(
                                 DetailTabs(
                                     isSeries =
                                         uiState.isSeries,
+
+                                    comingSoon =
+                                        uiState.comingSoon,
 
                                     selectedTab =
                                         selectedTab,
@@ -853,6 +876,9 @@ private fun TabletPortraitBackdrop(
                 isSeries =
                     uiState.isSeries,
 
+                comingSoon =
+                    uiState.comingSoon,
+
                 selectedTab =
                     selectedTab,
 
@@ -868,6 +894,7 @@ private fun TabletPortraitBackdrop(
 
             if (
                 uiState.isSeries &&
+                !uiState.comingSoon &&
                 selectedTab ==
                 DetailTab.Episodes
             ) {
@@ -1028,124 +1055,143 @@ private fun TabletPortraitHeroContent(
             isTablet = true
         )
 
-        Button(
-            onClick =
-                onPlayClick,
-
-            enabled =
-                uiState.canPlay,
-
-            modifier =
-                Modifier
-                    .widthIn(
-                        max =
-                            620.dp
-                    )
-                    .fillMaxWidth()
-                    .height(
-                        60.dp
-                    ),
-
-            shape =
-                RoundedCornerShape(
-                    7.dp
-                ),
-
-            colors =
-                ButtonDefaults
-                    .buttonColors(
-                        containerColor =
-                            Color.White,
-
-                        contentColor =
-                            Color.Black,
-
-                        disabledContainerColor =
-                            Color.White.copy(
-                                alpha =
-                                    0.28f
-                            ),
-
-                        disabledContentColor =
-                            Color.Black.copy(
-                                alpha =
-                                    0.55f
-                            )
-                    )
+        if (
+            uiState.comingSoon
         ) {
-            Icon(
-                imageVector =
-                    Icons.Rounded.PlayArrow,
-
-                contentDescription =
-                    null,
-
+            ComingSoonPrimaryAction(
                 modifier =
-                    Modifier.size(
-                        31.dp
-                    )
-            )
+                    Modifier
+                        .widthIn(
+                            max =
+                                620.dp
+                        )
+                        .fillMaxWidth(),
 
+                isTablet =
+                    true
+            )
+        } else {
+            Button(
+                onClick =
+                    onPlayClick,
+    
+                enabled =
+                    uiState.canPlay,
+    
+                modifier =
+                    Modifier
+                        .widthIn(
+                            max =
+                                620.dp
+                        )
+                        .fillMaxWidth()
+                        .height(
+                            60.dp
+                        ),
+    
+                shape =
+                    RoundedCornerShape(
+                        7.dp
+                    ),
+    
+                colors =
+                    ButtonDefaults
+                        .buttonColors(
+                            containerColor =
+                                Color.White,
+    
+                            contentColor =
+                                Color.Black,
+    
+                            disabledContainerColor =
+                                Color.White.copy(
+                                    alpha =
+                                        0.28f
+                                ),
+    
+                            disabledContentColor =
+                                Color.Black.copy(
+                                    alpha =
+                                        0.55f
+                                )
+                        )
+            ) {
+                Icon(
+                    imageVector =
+                        Icons.Rounded.PlayArrow,
+    
+                    contentDescription =
+                        null,
+    
+                    modifier =
+                        Modifier.size(
+                            31.dp
+                        )
+                )
+    
+                Spacer(
+                    modifier =
+                        Modifier.width(
+                            9.dp
+                        )
+                )
+    
+                Text(
+                    text =
+                        if (
+                            uiState.hasWatchProgress
+                        ) {
+                            "CONTINUAR"
+                        } else {
+                            "ASSISTIR"
+                        },
+    
+                    fontSize =
+                        20.sp,
+    
+                    fontWeight =
+                        FontWeight.ExtraBold,
+    
+                    letterSpacing =
+                        3.sp
+                )
+            }
+    
             Spacer(
                 modifier =
-                    Modifier.width(
-                        9.dp
+                    Modifier.height(
+                        12.dp
                     )
             )
-
-            Text(
-                text =
-                    if (
-                        uiState.hasWatchProgress
-                    ) {
-                        "CONTINUAR"
-                    } else {
-                        "ASSISTIR"
-                    },
-
-                fontSize =
-                    20.sp,
-
-                fontWeight =
-                    FontWeight.ExtraBold,
-
-                letterSpacing =
-                    3.sp
-            )
-        }
-
-        Spacer(
-            modifier =
-                Modifier.height(
-                    12.dp
+    
+            Box(
+                modifier =
+                    Modifier
+                        .widthIn(
+                            max =
+                                620.dp
+                        )
+                        .fillMaxWidth(),
+    
+                contentAlignment =
+                    Alignment.CenterStart
+            ) {
+                DetailFavoriteActionsRow(
+                    contentType =
+                        uiState.contentTypeForApi,
+    
+                    contentUuid =
+                        uiState.uuid,
+    
+                    hasWatchProgress =
+                        uiState.hasWatchProgress,
+    
+                    onRestartClick =
+                        onRestartClick
                 )
-        )
-
-        Box(
-            modifier =
-                Modifier
-                    .widthIn(
-                        max =
-                            620.dp
-                    )
-                    .fillMaxWidth(),
-
-            contentAlignment =
-                Alignment.CenterStart
-        ) {
-            DetailFavoriteActionsRow(
-                contentType =
-                    uiState.contentTypeForApi,
-
-                contentUuid =
-                    uiState.uuid,
-
-                hasWatchProgress =
-                    uiState.hasWatchProgress,
-
-                onRestartClick =
-                    onRestartClick
-            )
+            }
+    
+    
         }
 
         Spacer(
@@ -2233,6 +2279,9 @@ private fun LandscapeBackdrop(
                 isSeries =
                     uiState.isSeries,
 
+                comingSoon =
+                    uiState.comingSoon,
+
                 selectedTab =
                     selectedTab,
 
@@ -2251,7 +2300,8 @@ private fun LandscapeBackdrop(
             ) {
                 DetailTab.Episodes -> {
                     if (
-                        uiState.isSeries
+                        uiState.isSeries &&
+                        !uiState.comingSoon
                     ) {
                         SeriesLandscapeSeasonHeader(
                             seasons =
@@ -2530,112 +2580,128 @@ private fun LandscapeHeroContent(
             isTablet = true
         )
 
-        Row(
-            verticalAlignment =
-                Alignment.CenterVertically,
-
-            horizontalArrangement =
-                Arrangement.spacedBy(
-                    12.dp
-                )
+        if (
+            uiState.comingSoon
         ) {
-            Button(
-                onClick =
-                    onPlayClick,
-
+            ComingSoonPrimaryAction(
                 modifier =
-                    Modifier
-                        .width(
-                            245.dp
-                        )
-                        .height(
-                            54.dp
-                        ),
-
-                enabled =
-                    uiState.canPlay,
-
-                shape =
-                    RoundedCornerShape(
-                        7.dp
+                    Modifier.width(
+                        245.dp
                     ),
 
-                colors =
-                    ButtonDefaults
-                        .buttonColors(
-                            containerColor =
-                                Color.White,
-
-                            contentColor =
-                                Color.Black,
-
-                            disabledContainerColor =
-                                Color.White.copy(
-                                    alpha =
-                                        0.28f
-                                ),
-
-                            disabledContentColor =
-                                Color.Black.copy(
-                                    alpha =
-                                        0.55f
-                                )
-                        )
+                isTablet =
+                    true
+            )
+        } else {
+            Row(
+                verticalAlignment =
+                    Alignment.CenterVertically,
+    
+                horizontalArrangement =
+                    Arrangement.spacedBy(
+                        12.dp
+                    )
             ) {
-                Icon(
-                    imageVector =
-                        Icons.Rounded.PlayArrow,
-
-                    contentDescription =
-                        null,
-
+                Button(
+                    onClick =
+                        onPlayClick,
+    
                     modifier =
-                        Modifier.size(
-                            28.dp
-                        )
-                )
-
-                Spacer(
-                    modifier =
-                        Modifier.width(
+                        Modifier
+                            .width(
+                                245.dp
+                            )
+                            .height(
+                                54.dp
+                            ),
+    
+                    enabled =
+                        uiState.canPlay,
+    
+                    shape =
+                        RoundedCornerShape(
                             7.dp
-                        )
-                )
-
-                Text(
-                    text =
-                        if (
-                            uiState.hasWatchProgress
-                        ) {
-                            "CONTINUAR"
-                        } else {
-                            "ASSISTIR"
-                        },
-
-                    fontSize =
-                        18.sp,
-
-                    fontWeight =
-                        FontWeight.ExtraBold,
-
-                    letterSpacing =
-                        2.5.sp
+                        ),
+    
+                    colors =
+                        ButtonDefaults
+                            .buttonColors(
+                                containerColor =
+                                    Color.White,
+    
+                                contentColor =
+                                    Color.Black,
+    
+                                disabledContainerColor =
+                                    Color.White.copy(
+                                        alpha =
+                                            0.28f
+                                    ),
+    
+                                disabledContentColor =
+                                    Color.Black.copy(
+                                        alpha =
+                                            0.55f
+                                    )
+                            )
+                ) {
+                    Icon(
+                        imageVector =
+                            Icons.Rounded.PlayArrow,
+    
+                        contentDescription =
+                            null,
+    
+                        modifier =
+                            Modifier.size(
+                                28.dp
+                            )
+                    )
+    
+                    Spacer(
+                        modifier =
+                            Modifier.width(
+                                7.dp
+                            )
+                    )
+    
+                    Text(
+                        text =
+                            if (
+                                uiState.hasWatchProgress
+                            ) {
+                                "CONTINUAR"
+                            } else {
+                                "ASSISTIR"
+                            },
+    
+                        fontSize =
+                            18.sp,
+    
+                        fontWeight =
+                            FontWeight.ExtraBold,
+    
+                        letterSpacing =
+                            2.5.sp
+                    )
+                }
+    
+                DetailFavoriteActionsRow(
+                    contentType =
+                        uiState.contentTypeForApi,
+    
+                    contentUuid =
+                        uiState.uuid,
+    
+                    hasWatchProgress =
+                        uiState.hasWatchProgress,
+    
+                    onRestartClick =
+                        onRestartClick
                 )
             }
-
-            DetailFavoriteActionsRow(
-                contentType =
-                    uiState.contentTypeForApi,
-
-                contentUuid =
-                    uiState.uuid,
-
-                hasWatchProgress =
-                    uiState.hasWatchProgress,
-
-                onRestartClick =
-                    onRestartClick
-            )
+    
+    
         }
 
         if (
@@ -3628,130 +3694,156 @@ private fun DetailMainInfo(
             isTablet = isTablet
         )
 
-        Button(
-            onClick =
-                onPlayClick,
-
-            modifier =
-                Modifier
-                    .widthIn(
-                        max =
-                            actionMaxWidth
-                    )
-                    .fillMaxWidth()
-                    .height(
-                        if (
-                            isTablet
-                        ) {
-                            60.dp
-                        } else {
-                            56.dp
-                        }
-                    ),
-
-            enabled =
-                uiState.canPlay,
-
-            shape =
-                RoundedCornerShape(
-                    7.dp
-                ),
-
-            colors =
-                ButtonDefaults
-                    .buttonColors(
-                        containerColor =
-                            Color.White,
-
-                        contentColor =
-                            Color.Black,
-
-                        disabledContainerColor =
-                            Color.White.copy(
-                                alpha =
-                                    0.28f
-                            ),
-
-                        disabledContentColor =
-                            Color.Black.copy(
-                                alpha =
-                                    0.55f
-                            )
-                    )
+        if (
+            uiState.comingSoon
         ) {
-            Icon(
-                imageVector =
-                    Icons.Rounded.PlayArrow,
-
-                contentDescription =
-                    null,
-
+            ComingSoonPrimaryAction(
                 modifier =
-                    Modifier.size(
-                        if (
-                            isTablet
-                        ) {
-                            32.dp
-                        } else {
-                            30.dp
-                        }
-                    )
+                    Modifier
+                        .widthIn(
+                            max =
+                                actionMaxWidth
+                        )
+                        .fillMaxWidth(),
+
+                isTablet =
+                    isTablet
             )
 
             Spacer(
                 modifier =
-                    Modifier.width(
-                        8.dp
+                    Modifier.height(
+                        16.dp
                     )
             )
-
-            Text(
-                text =
-                    if (
-                        uiState.hasWatchProgress
-                    ) {
-                        "CONTINUAR"
-                    } else {
-                        "ASSISTIR"
-                    },
-
-                fontSize =
-                    if (
-                        isTablet
-                    ) {
-                        22.sp
-                    } else {
-                        21.sp
-                    },
-
-                fontWeight =
-                    FontWeight.ExtraBold,
-
-                letterSpacing =
-                    3.sp
-            )
-        }
-
-        Spacer(
-            modifier =
-                Modifier.height(
-                    16.dp
+        } else {
+            Button(
+                onClick =
+                    onPlayClick,
+    
+                modifier =
+                    Modifier
+                        .widthIn(
+                            max =
+                                actionMaxWidth
+                        )
+                        .fillMaxWidth()
+                        .height(
+                            if (
+                                isTablet
+                            ) {
+                                60.dp
+                            } else {
+                                56.dp
+                            }
+                        ),
+    
+                enabled =
+                    uiState.canPlay,
+    
+                shape =
+                    RoundedCornerShape(
+                        7.dp
+                    ),
+    
+                colors =
+                    ButtonDefaults
+                        .buttonColors(
+                            containerColor =
+                                Color.White,
+    
+                            contentColor =
+                                Color.Black,
+    
+                            disabledContainerColor =
+                                Color.White.copy(
+                                    alpha =
+                                        0.28f
+                                ),
+    
+                            disabledContentColor =
+                                Color.Black.copy(
+                                    alpha =
+                                        0.55f
+                                )
+                        )
+            ) {
+                Icon(
+                    imageVector =
+                        Icons.Rounded.PlayArrow,
+    
+                    contentDescription =
+                        null,
+    
+                    modifier =
+                        Modifier.size(
+                            if (
+                                isTablet
+                            ) {
+                                32.dp
+                            } else {
+                                30.dp
+                            }
+                        )
                 )
-        )
-
-        DetailFavoriteActionsRow(
-            contentType =
-                uiState.contentTypeForApi,
-
-            contentUuid =
-                uiState.uuid,
-
-            hasWatchProgress =
-                uiState.hasWatchProgress,
-
-            onRestartClick =
-                onRestartClick
-        )
+    
+                Spacer(
+                    modifier =
+                        Modifier.width(
+                            8.dp
+                        )
+                )
+    
+                Text(
+                    text =
+                        if (
+                            uiState.hasWatchProgress
+                        ) {
+                            "CONTINUAR"
+                        } else {
+                            "ASSISTIR"
+                        },
+    
+                    fontSize =
+                        if (
+                            isTablet
+                        ) {
+                            22.sp
+                        } else {
+                            21.sp
+                        },
+    
+                    fontWeight =
+                        FontWeight.ExtraBold,
+    
+                    letterSpacing =
+                        3.sp
+                )
+            }
+    
+            Spacer(
+                modifier =
+                    Modifier.height(
+                        16.dp
+                    )
+            )
+    
+            DetailFavoriteActionsRow(
+                contentType =
+                    uiState.contentTypeForApi,
+    
+                contentUuid =
+                    uiState.uuid,
+    
+                hasWatchProgress =
+                    uiState.hasWatchProgress,
+    
+                onRestartClick =
+                    onRestartClick
+            )
+    
+    
+        }
 
         if (
             uiState.isSeries &&
@@ -3834,32 +3926,156 @@ private fun DetailAccessNotice(
     uiState: DetailUiState,
     isTablet: Boolean
 ) {
-    if (
-        !uiState.locked ||
-        uiState.accessMessage.isBlank()
-    ) {
-        return
+    when {
+        uiState.comingSoon -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        bottom =
+                            if (isTablet) {
+                                14.dp
+                            } else {
+                                12.dp
+                            }
+                    ),
+                verticalAlignment =
+                    Alignment.CenterVertically,
+                horizontalArrangement =
+                    Arrangement.spacedBy(
+                        8.dp
+                    )
+            ) {
+                ComingSoonBadge()
+
+                Text(
+                    text =
+                        uiState.accessMessage
+                            .ifBlank {
+                                "Este conteúdo estará disponível em breve no Laranjada."
+                            },
+
+                    color =
+                        Color.White.copy(
+                            alpha = 0.90f
+                        ),
+
+                    fontSize =
+                        if (isTablet) {
+                            14.sp
+                        } else {
+                            13.sp
+                        },
+
+                    lineHeight =
+                        if (isTablet) {
+                            19.sp
+                        } else {
+                            18.sp
+                        },
+
+                    fontWeight =
+                        FontWeight.SemiBold
+                )
+            }
+        }
+
+        uiState.locked &&
+        uiState.accessMessage.isNotBlank() -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        bottom =
+                            if (isTablet) {
+                                14.dp
+                            } else {
+                                12.dp
+                            }
+                    ),
+                verticalAlignment =
+                    Alignment.CenterVertically,
+                horizontalArrangement =
+                    Arrangement.spacedBy(
+                        8.dp
+                    )
+            ) {
+                ContentLockIcon()
+
+                Text(
+                    text =
+                        uiState.accessMessage,
+
+                    color =
+                        Color(0xFFFFD62C),
+
+                    fontSize =
+                        if (isTablet) {
+                            14.sp
+                        } else {
+                            13.sp
+                        },
+
+                    lineHeight =
+                        if (isTablet) {
+                            19.sp
+                        } else {
+                            18.sp
+                        },
+
+                    fontWeight =
+                        FontWeight.SemiBold
+                )
+            }
+        }
     }
+}
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                bottom = if (isTablet) 14.dp else 12.dp
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(
-            8.dp
-        )
+@Composable
+private fun ComingSoonPrimaryAction(
+    modifier: Modifier = Modifier,
+    isTablet: Boolean
+) {
+    Box(
+        modifier =
+            modifier
+                .height(
+                    if (isTablet) {
+                        56.dp
+                    } else {
+                        52.dp
+                    }
+                )
+                .clip(
+                    RoundedCornerShape(
+                        7.dp
+                    )
+                )
+                .background(
+                    ComingSoonBackgroundColor
+                ),
+        contentAlignment =
+            Alignment.Center
     ) {
-        ContentLockIcon()
-
         Text(
-            text = uiState.accessMessage,
-            color = Color(0xFFFFD62C),
-            fontSize = if (isTablet) 14.sp else 13.sp,
-            lineHeight = if (isTablet) 19.sp else 18.sp,
-            fontWeight = FontWeight.SemiBold
+            text =
+                "EM PROCESSAMENTO",
+
+            color =
+                ComingSoonContentColor,
+
+            fontSize =
+                if (isTablet) {
+                    17.sp
+                } else {
+                    16.sp
+                },
+
+            fontWeight =
+                FontWeight.ExtraBold,
+
+            letterSpacing =
+                1.8.sp
         )
     }
 }
@@ -4060,6 +4276,7 @@ private fun ContinueEpisodeInfo(
 @Composable
 private fun DetailTabs(
     isSeries: Boolean,
+    comingSoon: Boolean,
     selectedTab: DetailTab,
     isTablet: Boolean,
     horizontalPadding: Dp,
@@ -4067,7 +4284,8 @@ private fun DetailTabs(
 ) {
     val tabs =
         if (
-            isSeries
+            isSeries &&
+            !comingSoon
         ) {
             listOf(
                 DetailTab.Episodes to
