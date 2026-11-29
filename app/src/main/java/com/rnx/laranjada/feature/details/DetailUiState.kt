@@ -43,7 +43,8 @@ data class DetailUiState(
 
     val hasWatchProgress: Boolean
         get() =
-            watchProgress != null &&
+            !comingSoon &&
+                    watchProgress != null &&
                     watchProgress.progress > 0f
 
     /*
@@ -93,6 +94,12 @@ data class DetailUiState(
      */
     val canPlay: Boolean
         get() {
+            if (
+                comingSoon
+            ) {
+                return false
+            }
+
             return if (
                 isSeries
             ) {
