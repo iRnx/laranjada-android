@@ -404,6 +404,9 @@ fun DetailScreen(
                                     isSeries =
                                         uiState.isSeries,
 
+                                    comingSoon =
+                                        uiState.comingSoon,
+
                                     selectedTab =
                                         selectedTab,
 
@@ -873,6 +876,9 @@ private fun TabletPortraitBackdrop(
                 isSeries =
                     uiState.isSeries,
 
+                comingSoon =
+                    uiState.comingSoon,
+
                 selectedTab =
                     selectedTab,
 
@@ -888,6 +894,7 @@ private fun TabletPortraitBackdrop(
 
             if (
                 uiState.isSeries &&
+                !uiState.comingSoon &&
                 selectedTab ==
                 DetailTab.Episodes
             ) {
@@ -2272,6 +2279,9 @@ private fun LandscapeBackdrop(
                 isSeries =
                     uiState.isSeries,
 
+                comingSoon =
+                    uiState.comingSoon,
+
                 selectedTab =
                     selectedTab,
 
@@ -2290,7 +2300,8 @@ private fun LandscapeBackdrop(
             ) {
                 DetailTab.Episodes -> {
                     if (
-                        uiState.isSeries
+                        uiState.isSeries &&
+                        !uiState.comingSoon
                     ) {
                         SeriesLandscapeSeasonHeader(
                             seasons =
