@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.rnx.laranjada.feature.home.components.CategoryChipsRow
 import com.rnx.laranjada.feature.home.components.CollectionsSection
 import com.rnx.laranjada.feature.home.components.ContinueWatchingCard
@@ -36,6 +38,7 @@ import com.rnx.laranjada.feature.home.components.HomeBottomBar
 import com.rnx.laranjada.feature.home.components.HomeFooter
 import com.rnx.laranjada.feature.home.components.LandscapeMediaCard
 import com.rnx.laranjada.feature.home.components.SectionHeader
+import com.rnx.laranjada.data.remote.api.CatalogOrderKind
 
 private val LaranjadaDarkBackground =
     Color(
@@ -75,10 +78,23 @@ fun HomeScreen(
 
     profileAvatarUrl: String? = null,
 
-    viewModel: HomeViewModel = viewModel()
+    profileUuid: String = "",
+
+    viewModel: HomeViewModel = viewModel(),
+
+    catalogOrderViewModel: CatalogOrderViewModel =
+        viewModel(
+            key = "catalog-order"
+        )
 ) {
     val uiState =
         viewModel.uiState
+
+    val catalogOrderState =
+        catalogOrderViewModel.state
+
+    val scope =
+        rememberCoroutineScope()
 
     val selectedBottomIndex =
         remember {
@@ -106,6 +122,21 @@ fun HomeScreen(
 
             viewModel
                 .refreshHomeContent()
+        }
+    }
+
+    LaunchedEffect(
+        profileUuid,
+        catalogOrderState.profileUuid,
+        catalogOrderState.visible
+    ) {
+        if (
+            catalogOrderState.visible &&
+            catalogOrderState.profileUuid.isNotBlank() &&
+            profileUuid.isNotBlank() &&
+            catalogOrderState.profileUuid != profileUuid
+        ) {
+            catalogOrderViewModel.close()
         }
     }
 
@@ -428,6 +459,18 @@ fun HomeScreen(
                                         category.name
                                     )
                                 }
+                            },
+
+                            onCategoryLongClick = {
+                                    category ->
+
+                                catalogOrderViewModel.open(
+                                    kind =
+                                        CatalogOrderKind.CATEGORIES,
+
+                                    originKey =
+                                        category.slug
+                                )
                             }
                         )
                     }
@@ -641,7 +684,19 @@ fun HomeScreen(
                                 uiState.collections,
 
                             onCollectionClick =
-                                onCollectionClick
+                                onCollectionClick,
+
+                            onCollectionLongClick = {
+                                    collection ->
+
+                                catalogOrderViewModel.open(
+                                    kind =
+                                        CatalogOrderKind.COLLECTIONS,
+
+                                    originKey =
+                                        collection.uuid
+                                )
+                            }
                         )
                     }
                 }
@@ -704,6 +759,42 @@ fun HomeScreen(
                     Modifier.align(
                         Alignment.BottomCenter
                     )
+            )
+
+            CatalogOrderDialog(
+                state =
+                    catalogOrderState,
+
+                onMoveItem = {
+                        orderKey,
+                        direction ->
+
+                    catalogOrderViewModel.moveItem(
+                        orderKey =
+                            orderKey,
+
+                        direction =
+                            direction
+                    )
+                },
+
+                onSave = {
+                    catalogOrderViewModel.save(
+                        onSaved = {
+                            scope.launch {
+                                viewModel.refreshHomeContent()
+                            }
+                        }
+                    )
+                },
+
+                onCancel = {
+                    catalogOrderViewModel.close()
+                },
+
+                onRetry = {
+                    catalogOrderViewModel.retry()
+                }
             )
         }
     }
