@@ -23,7 +23,8 @@ val ComingSoonContentColor =
 
 @Composable
 fun ComingSoonBadge(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     Box(
         modifier =
@@ -34,15 +35,15 @@ fun ComingSoonBadge(
 
                     shape =
                         RoundedCornerShape(
-                            5.dp
+                            if (compact) 4.dp else 5.dp
                         )
                 )
                 .padding(
                     horizontal =
-                        8.dp,
+                        if (compact) 6.dp else 8.dp,
 
                     vertical =
-                        4.dp
+                        if (compact) 2.dp else 4.dp
                 )
     ) {
         Text(
@@ -53,7 +54,7 @@ fun ComingSoonBadge(
                 ComingSoonContentColor,
 
             fontSize =
-                11.sp
+                if (compact) 9.sp else 11.sp
         )
     }
 }
