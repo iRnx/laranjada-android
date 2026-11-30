@@ -119,15 +119,32 @@ fun LandscapeMediaCard(
                         )
                 )
 
+                val compactComingSoonBadge =
+                    cardWidth <= 180.dp
+
                 ComingSoonBadge(
                     modifier = Modifier
                         .align(
                             androidx.compose.ui.Alignment.BottomStart
                         )
                         .padding(
-                            start = 8.dp,
-                            bottom = 8.dp
-                        )
+                            start =
+                                if (compactComingSoonBadge) {
+                                    6.dp
+                                } else {
+                                    8.dp
+                                },
+
+                            bottom =
+                                if (compactComingSoonBadge) {
+                                    4.dp
+                                } else {
+                                    8.dp
+                                }
+                        ),
+
+                    compact =
+                        compactComingSoonBadge
                 )
             }
 
