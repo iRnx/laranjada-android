@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -242,162 +240,61 @@ fun CatalogOrderDialog(
                     }
 
                     else -> {
-                        if (
-                            state.kind ==
-                            CatalogOrderKind.COLLECTIONS
+                        LazyVerticalGrid(
+                            columns =
+                                GridCells.Fixed(
+                                    columns
+                                ),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .weight(
+                                        1f,
+                                        fill = false
+                                    ),
+                            horizontalArrangement =
+                                Arrangement.spacedBy(
+                                    12.dp
+                                ),
+                            verticalArrangement =
+                                Arrangement.spacedBy(
+                                    12.dp
+                                )
                         ) {
-                            val visibleCards =
-                                if (
-                                    dialogMaxWidth >=
-                                    600.dp
-                                ) {
-                                    4
-                                } else {
-                                    2
-                                }
-
-                            val availableWidth =
-                                dialogMaxWidth
-                                    .coerceAtMost(
-                                        980.dp
-                                    ) -
-                                    36.dp
-
-                            val collectionCardWidth =
-                                (
-                                    availableWidth -
-                                    (
-                                        12.dp *
-                                        (
-                                            visibleCards -
-                                            1
-                                        ).toFloat()
-                                    )
-                                ) /
-                                visibleCards.toFloat()
-
-                            LazyRow(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(
-                                            if (
-                                                dialogMaxWidth >=
-                                                600.dp
-                                            ) {
-                                                205.dp
-                                            } else {
-                                                190.dp
-                                            }
-                                        ),
-                                horizontalArrangement =
-                                    Arrangement.spacedBy(
-                                        12.dp
-                                    )
-                            ) {
-                                items(
-                                    count =
-                                        state.editableItems
-                                            .size,
-                                    key = {
-                                            index ->
-
-                                        state.editableItems[
-                                            index
-                                        ].orderKey
-                                    }
-                                ) {
-                                        index ->
-
-                                    val item =
-                                        state.editableItems[
-                                            index
-                                        ]
-
-                                    CatalogOrderCard(
-                                        item =
-                                            item,
-                                        index =
-                                            index,
-                                        total =
-                                            state.editableItems
-                                                .size,
-                                        kind =
-                                            state.kind,
-                                        busy =
-                                            state.isSaving,
-                                        modifier =
-                                            Modifier.width(
-                                                collectionCardWidth
-                                            ),
-                                        onMove = {
-                                                direction ->
-
-                                            onMoveItem(
-                                                item.orderKey,
-                                                direction
-                                            )
-                                        }
-                                    )
-                                }
-                            }
-                        } else {
-                            LazyVerticalGrid(
-                                columns =
-                                    GridCells.Fixed(
-                                        columns
-                                    ),
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .weight(
-                                            1f,
-                                            fill = false
-                                        ),
-                                horizontalArrangement =
-                                    Arrangement.spacedBy(
-                                        12.dp
-                                    ),
-                                verticalArrangement =
-                                    Arrangement.spacedBy(
-                                        12.dp
-                                    )
-                            ) {
-                                itemsIndexed(
-                                    items =
-                                        state.editableItems,
-                                    key = {
-                                            _,
-                                            item ->
-
-                                        item.orderKey
-                                    }
-                                ) {
-                                        index,
+                            itemsIndexed(
+                                items =
+                                    state.editableItems,
+                                key = {
+                                        _,
                                         item ->
 
-                                    CatalogOrderCard(
-                                        item =
-                                            item,
-                                        index =
-                                            index,
-                                        total =
-                                            state.editableItems
-                                                .size,
-                                        kind =
-                                            state.kind,
-                                        busy =
-                                            state.isSaving,
-                                        onMove = {
-                                                direction ->
-
-                                            onMoveItem(
-                                                item.orderKey,
-                                                direction
-                                            )
-                                        }
-                                    )
+                                    item.orderKey
                                 }
+                            ) {
+                                    index,
+                                    item ->
+
+                                CatalogOrderCard(
+                                    item =
+                                        item,
+                                    index =
+                                        index,
+                                    total =
+                                        state.editableItems
+                                            .size,
+                                    kind =
+                                        state.kind,
+                                    busy =
+                                        state.isSaving,
+                                    onMove = {
+                                            direction ->
+
+                                        onMoveItem(
+                                            item.orderKey,
+                                            direction
+                                        )
+                                    }
+                                )
                             }
                         }
                     }

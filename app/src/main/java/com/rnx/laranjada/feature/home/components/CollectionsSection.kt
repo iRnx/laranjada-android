@@ -3,11 +3,14 @@ package com.rnx.laranjada.feature.home.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -20,9 +23,7 @@ fun CollectionsSection(
     onCollectionClick: (CollectionUi) -> Unit = {},
     onCollectionLongClick: (CollectionUi) -> Unit = {}
 ) {
-    if (
-        collections.isEmpty()
-    ) {
+    if (collections.isEmpty()) {
         return
     }
 
@@ -30,25 +31,27 @@ fun CollectionsSection(
         modifier =
             modifier.fillMaxWidth()
     ) {
+        val containerWidth =
+            maxWidth
+
         val isTablet =
-            maxWidth >=
+            containerWidth >=
                     600.dp
 
         val isExpandedTablet =
-            maxWidth >=
+            containerWidth >=
                     840.dp
 
         /*
-         * Celular:
-         * mantém as 2 colunas atuais.
+         * Mantém a mesma densidade visual do grid antigo:
+         * celular = 2 cards visíveis,
+         * tablet = 3,
+         * tablet expandido = 4.
          *
-         * Tablet em pé:
-         * 3 colunas.
-         *
-         * Tablet deitado / expandido:
-         * 4 colunas.
+         * A diferença é que agora a Home mostra
+         * uma única faixa horizontal rolável.
          */
-        val columnCount =
+        val visibleCards =
             when {
                 isExpandedTablet ->
                     4
@@ -61,9 +64,7 @@ fun CollectionsSection(
             }
 
         val horizontalPadding =
-            if (
-                isTablet
-            ) {
+            if (isTablet) {
                 28.dp
             } else {
                 18.dp
@@ -81,17 +82,17 @@ fun CollectionsSection(
                     14.dp
             }
 
-        val verticalSpacing =
-            when {
-                isExpandedTablet ->
-                    16.dp
+        val availableWidth =
+            containerWidth -
+                    (horizontalPadding * 2f) -
+                    (
+                        horizontalSpacing *
+                                (visibleCards - 1).toFloat()
+                    )
 
-                isTablet ->
-                    14.dp
-
-                else ->
-                    12.dp
-            }
+        val cardWidth =
+            availableWidth /
+                    visibleCards.toFloat()
 
         Column(
             modifier =
@@ -111,9 +112,7 @@ fun CollectionsSection(
             Spacer(
                 modifier =
                     Modifier.height(
-                        if (
-                            isTablet
-                        ) {
+                        if (isTablet) {
                             12.dp
                         } else {
                             8.dp
@@ -121,82 +120,67 @@ fun CollectionsSection(
                     )
             )
 
-            collections
-                .chunked(
-                    columnCount
-                )
-                .forEach {
-                        rowItems ->
+            LazyRow(
+                modifier =
+                    Modifier.fillMaxWidth(),
 
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    horizontal =
-                                        horizontalPadding
-                                ),
+                contentPadding =
+                    PaddingValues(
+                        horizontal =
+                            horizontalPadding
+                    ),
 
-                        horizontalArrangement =
-                            Arrangement.spacedBy(
-                                horizontalSpacing
-                            )
-                    ) {
-                        rowItems.forEach {
-                                collection ->
+                horizontalArrangement =
+                    Arrangement.spacedBy(
+                        horizontalSpacing
+                    )
+            ) {
+                items(
+                    items =
+                        collections,
 
-                            CollectionCard(
-                                collection =
-                                    collection,
+                    key = {
+                            collection ->
 
-                                modifier =
-                                    Modifier.weight(
-                                        1f
-                                    ),
-
-                                onClick = {
-                                    onCollectionClick(
-                                        collection
-                                    )
-                                },
-
-                                onLongClick = {
-                                    onCollectionLongClick(
-                                        collection
-                                    )
-                                }
-                            )
-                        }
-
-                        /*
-                         * Mantém o tamanho dos cards
-                         * da última linha.
-                         *
-                         * Se a grade possuir 4 colunas
-                         * e sobrarem apenas 2 coleções,
-                         * criamos dois espaços vazios
-                         * com o mesmo peso.
-                         */
-                        repeat(
-                            columnCount -
-                                    rowItems.size
-                        ) {
-                            Spacer(
-                                modifier =
-                                    Modifier.weight(
-                                        1f
-                                    )
-                            )
-                        }
+                        collection.uuid
                     }
+                ) {
+                        collection ->
 
-                    Spacer(
+                    CollectionCard(
+                        collection =
+                            collection,
+
                         modifier =
-                            Modifier.height(
-                                verticalSpacing
+                            Modifier.width(
+                                cardWidth
+                            ),
+
+                        onClick = {
+                            onCollectionClick(
+                                collection
                             )
+                        },
+
+                        onLongClick = {
+                            onCollectionLongClick(
+                                collection
+                            )
+                        }
                     )
                 }
+            }
+
+            Spacer(
+                modifier =
+                    Modifier.height(
+                        if (isTablet) {
+                            14.dp
+                        } else {
+                            12.dp
+                        }
+                    )
+            )
         }
     }
 }
