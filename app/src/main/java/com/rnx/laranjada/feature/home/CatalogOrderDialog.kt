@@ -282,7 +282,7 @@ fun CatalogOrderDialog(
                                         .fillMaxWidth()
                                         .height(
                                             if (
-                                                maxWidth >=
+                                                dialogMaxWidth >=
                                                 600.dp
                                             ) {
                                                 205.dp
