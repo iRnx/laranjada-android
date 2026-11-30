@@ -1,8 +1,9 @@
 package com.rnx.laranjada.feature.home.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -20,11 +21,13 @@ import coil3.compose.AsyncImage
 import com.rnx.laranjada.core.design.theme.LaranjadaMutedText
 import com.rnx.laranjada.feature.home.CollectionUi
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CollectionCard(
     collection: CollectionUi,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {}
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -32,10 +35,11 @@ fun CollectionCard(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(16f / 7.2f)
-            .clickable(
+            .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = onClick
+                onClick = onClick,
+                onLongClick = onLongClick
             ),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(
