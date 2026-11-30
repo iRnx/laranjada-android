@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import com.rnx.laranjada.feature.home.components.CategoryChipsRow
 import com.rnx.laranjada.feature.home.components.CollectionsSection
 import com.rnx.laranjada.feature.home.components.ContinueWatchingCard
@@ -92,9 +90,6 @@ fun HomeScreen(
 
     val catalogOrderState =
         catalogOrderViewModel.state
-
-    val scope =
-        rememberCoroutineScope()
 
     val selectedBottomIndex =
         remember {
@@ -781,9 +776,16 @@ fun HomeScreen(
                 onSave = {
                     catalogOrderViewModel.save(
                         onSaved = {
-                            scope.launch {
-                                viewModel.refreshHomeContent()
-                            }
+                                kind,
+                                items ->
+
+                            viewModel.applyCatalogOrder(
+                                kind =
+                                    kind,
+
+                                orderedItems =
+                                    items
+                            )
                         }
                     )
                 },
