@@ -161,6 +161,9 @@ fun LaranjadaNavGraph(
                                 .avatar
                                 ?.imageUrl,
 
+                        profileUuid =
+                            selectedProfile.uuid,
+
                         onContinueWatchingClick = {
                                 item ->
 
