@@ -43,7 +43,7 @@ fun ComingSoonBadge(
                         if (compact) 6.dp else 8.dp,
 
                     vertical =
-                        if (compact) 2.dp else 4.dp
+                        if (compact) 1.dp else 4.dp
                 )
     ) {
         Text(
