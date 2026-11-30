@@ -268,10 +268,10 @@ fun CatalogOrderDialog(
                                         (
                                             visibleCards -
                                             1
-                                        )
+                                        ).toFloat()
                                     )
                                 ) /
-                                visibleCards
+                                visibleCards.toFloat()
 
                             LazyRow(
                                 modifier =
