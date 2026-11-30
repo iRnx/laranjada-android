@@ -137,7 +137,7 @@ fun LandscapeMediaCard(
 
                             bottom =
                                 if (compactComingSoonBadge) {
-                                    4.dp
+                                    2.dp
                                 } else {
                                     8.dp
                                 }
