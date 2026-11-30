@@ -2,6 +2,7 @@
 package com.rnx.laranjada.feature.home
 
 import android.util.Log
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +10,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rnx.laranjada.data.repository.LaranjadaRepositoryImpl
 import com.rnx.laranjada.data.repository.WatchingProgressRepositoryImpl
+import com.rnx.laranjada.data.remote.api.CatalogOrderItem
+import com.rnx.laranjada.data.remote.api.CatalogOrderKind
 import com.rnx.laranjada.domain.repository.LaranjadaRepository
 import com.rnx.laranjada.domain.repository.WatchingProgressRepository
 import kotlinx.coroutines.launch
@@ -148,6 +151,142 @@ class HomeViewModel(
                 "Falha ao atualizar metadados da Home: ${exception.message}"
             )
         }
+    }
+
+    fun applyCatalogOrder(
+        kind: CatalogOrderKind,
+        orderedItems: List<CatalogOrderItem>
+    ) {
+        when (
+            kind
+        ) {
+            CatalogOrderKind.CATEGORIES -> {
+                val currentBySlug =
+                    uiState.categories
+                        .associateBy {
+                            it.slug
+                        }
+
+                val orderedSlugs =
+                    orderedItems
+                        .map {
+                            it.slug
+                                .trim()
+                        }
+                        .filter {
+                            it.isNotBlank()
+                        }
+
+                val fixedStart =
+                    currentBySlug["all"]
+
+                val fixedEnd =
+                    currentBySlug["collections"]
+
+                val ordered =
+                    orderedSlugs
+                        .mapNotNull {
+                            currentBySlug[it]
+                        }
+
+                val orderedSet =
+                    orderedSlugs
+                        .toSet()
+
+                val remaining =
+                    uiState.categories
+                        .filter {
+                            it.slug !in
+                                orderedSet &&
+                            it.slug !=
+                                "all" &&
+                            it.slug !=
+                                "collections"
+                        }
+
+                uiState =
+                    uiState.copy(
+                        categories =
+                            buildList {
+                                fixedStart
+                                    ?.let(
+                                        ::add
+                                    )
+
+                                addAll(
+                                    ordered
+                                )
+
+                                addAll(
+                                    remaining
+                                )
+
+                                fixedEnd
+                                    ?.let(
+                                        ::add
+                                    )
+                            }
+                    )
+            }
+
+            CatalogOrderKind.COLLECTIONS -> {
+                val currentByUuid =
+                    uiState.collections
+                        .associateBy {
+                            it.uuid
+                        }
+
+                val orderedCollections =
+                    orderedItems
+                        .asSequence()
+                        .filter {
+                            it.uuid
+                                .isNotBlank()
+                        }
+                        .take(
+                            20
+                        )
+                        .map {
+                                item ->
+
+                            currentByUuid[
+                                item.uuid
+                            ]
+                                ?: CollectionUi(
+                                    uuid =
+                                        item.uuid,
+
+                                    title =
+                                        item.title,
+
+                                    imageUrl =
+                                        item.imageUrl,
+
+                                    gradientColors =
+                                        listOf(
+                                            Color(
+                                                0xFF202024
+                                            ),
+                                            Color(
+                                                0xFF09090B
+                                            )
+                                        )
+                                )
+                        }
+                        .toList()
+
+                uiState =
+                    uiState.copy(
+                        collections =
+                            orderedCollections
+                    )
+            }
+        }
+
+        Log.d(
+            TAG,
+            "Ordem do catálogo aplicada localmente. kind=${kind.apiValue} items=${orderedItems.size}"
+        )
     }
 
     fun refreshContinueWatching() {
