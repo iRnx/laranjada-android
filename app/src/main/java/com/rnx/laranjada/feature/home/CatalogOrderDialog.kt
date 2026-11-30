@@ -92,10 +92,13 @@ fun CatalogOrderDialog(
                 ),
             contentAlignment = Alignment.Center
         ) {
+            val dialogMaxWidth =
+                maxWidth
+
             val columns =
                 when {
-                    maxWidth >= 840.dp -> 4
-                    maxWidth >= 600.dp -> 3
+                    dialogMaxWidth >= 840.dp -> 4
+                    dialogMaxWidth >= 600.dp -> 3
                     else -> 2
                 }
 
@@ -245,7 +248,7 @@ fun CatalogOrderDialog(
                         ) {
                             val visibleCards =
                                 if (
-                                    maxWidth >=
+                                    dialogMaxWidth >=
                                     600.dp
                                 ) {
                                     4
@@ -254,7 +257,7 @@ fun CatalogOrderDialog(
                                 }
 
                             val availableWidth =
-                                maxWidth
+                                dialogMaxWidth
                                     .coerceAtMost(
                                         980.dp
                                     ) -
