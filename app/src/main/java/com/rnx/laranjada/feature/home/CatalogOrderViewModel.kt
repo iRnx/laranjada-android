@@ -223,7 +223,10 @@ class CatalogOrderViewModel : ViewModel() {
     }
 
     fun save(
-        onSaved: () -> Unit
+        onSaved: (
+            CatalogOrderKind,
+            List<CatalogOrderItem>
+        ) -> Unit
     ) {
         val current = state
 
@@ -236,8 +239,20 @@ class CatalogOrderViewModel : ViewModel() {
         }
 
         if (!current.hasChanges) {
+            val savedKind =
+                current.kind
+
+            val savedItems =
+                current.editableItems
+                    .toList()
+
             close()
-            onSaved()
+
+            onSaved(
+                savedKind,
+                savedItems
+            )
+
             return
         }
 
@@ -278,11 +293,21 @@ class CatalogOrderViewModel : ViewModel() {
                             order = order
                         )
 
+                    val savedKind =
+                        current.kind
+
+                    val savedItems =
+                        current.editableItems
+                            .toList()
+
                     requestJob = null
                     state =
                         CatalogOrderUiState()
 
-                    onSaved()
+                    onSaved(
+                        savedKind,
+                        savedItems
+                    )
 
                 } catch (
                     cancelled: CancellationException
