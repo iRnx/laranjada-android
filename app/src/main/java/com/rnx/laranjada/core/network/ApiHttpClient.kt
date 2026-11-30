@@ -93,6 +93,17 @@ object ApiHttpClient {
         requiresCsrf: Boolean = false
     ): ApiHttpResponse = execute("POST", path, body?.toString(), requiresCsrf)
 
+    suspend fun putJson(
+        path: String,
+        body: JSONObject,
+        requiresCsrf: Boolean = false
+    ): ApiHttpResponse = execute(
+        "PUT",
+        path,
+        body.toString(),
+        requiresCsrf
+    )
+
     suspend fun patchJson(
         path: String,
         body: JSONObject,

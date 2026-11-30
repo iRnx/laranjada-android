@@ -103,6 +103,10 @@ object AuthApiService {
         }
     }
 
+    suspend fun csrf() {
+        ensureCsrf()
+    }
+
     suspend fun logout() {
         ensureCsrf()
 

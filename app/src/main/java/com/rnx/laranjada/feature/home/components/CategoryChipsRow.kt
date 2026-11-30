@@ -1,8 +1,9 @@
 package com.rnx.laranjada.feature.home.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +44,8 @@ fun CategoryChipsRow(
     itemSpacing: Dp = 10.dp,
     endPadding: Dp = 18.dp,
 
-    onCategoryClick: (CategoryUi) -> Unit = {}
+    onCategoryClick: (CategoryUi) -> Unit = {},
+    onCategoryLongClick: (CategoryUi) -> Unit = {}
 ) {
     val visualCategories =
         remember(
@@ -100,18 +102,26 @@ fun CategoryChipsRow(
                     onCategoryClick(
                         category
                     )
+                },
+
+                onLongClick = {
+                    onCategoryLongClick(
+                        category
+                    )
                 }
             )
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CategoryImageCard(
     category: CategoryUi,
     cardWidth: Dp,
     cardHeight: Dp,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
 ) {
     val imageResource =
         categoryImageResource(
@@ -145,7 +155,7 @@ private fun CategoryImageCard(
                         }
                     )
                 )
-                .clickable(
+                .combinedClickable(
                     interactionSource =
                         interactionSource,
 
@@ -153,7 +163,10 @@ private fun CategoryImageCard(
                         null,
 
                     onClick =
-                        onClick
+                        onClick,
+
+                    onLongClick =
+                        onLongClick
                 )
     ) {
         Image(
