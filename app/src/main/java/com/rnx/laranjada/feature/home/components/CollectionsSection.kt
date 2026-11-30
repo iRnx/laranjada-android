@@ -17,7 +17,8 @@ import com.rnx.laranjada.feature.home.CollectionUi
 fun CollectionsSection(
     collections: List<CollectionUi>,
     modifier: Modifier = Modifier,
-    onCollectionClick: (CollectionUi) -> Unit = {}
+    onCollectionClick: (CollectionUi) -> Unit = {},
+    onCollectionLongClick: (CollectionUi) -> Unit = {}
 ) {
     if (
         collections.isEmpty()
@@ -155,6 +156,12 @@ fun CollectionsSection(
 
                                 onClick = {
                                     onCollectionClick(
+                                        collection
+                                    )
+                                },
+
+                                onLongClick = {
+                                    onCollectionLongClick(
                                         collection
                                     )
                                 }
