@@ -1,5 +1,6 @@
 package com.rnx.laranjada.core.network
 
+import android.os.Build
 import com.rnx.laranjada.BuildConfig
 import java.net.URI
 
@@ -10,8 +11,31 @@ object ApiConfig {
     val isHomologation: Boolean get() = ENVIRONMENT == "hml"
     val isProduction: Boolean get() = ENVIRONMENT == "prod"
 
-    private val initialApiUrl = BuildConfig.API_BASE_URL.trimEnd('/')
-    private val initialMediaUrl = BuildConfig.MEDIA_BASE_URL.trimEnd('/')
+    private val localBaseUrl: String by lazy {
+        if (
+            isRunningOnEmulator()
+        ) {
+            "http://10.0.2.2:8000"
+        } else {
+            "http://127.0.0.1:8000"
+        }
+    }
+
+    private val initialApiUrl =
+        if (isLocal) {
+            localBaseUrl
+        } else {
+            BuildConfig.API_BASE_URL
+                .trimEnd('/')
+        }
+
+    private val initialMediaUrl =
+        if (isLocal) {
+            localBaseUrl
+        } else {
+            BuildConfig.MEDIA_BASE_URL
+                .trimEnd('/')
+        }
 
     @Volatile private var currentApiUrl = initialApiUrl
 
@@ -31,6 +55,53 @@ object ApiConfig {
 
     fun buildUrl(path: String): String = join(BASE_URL, path)
     fun buildMediaUrl(path: String): String = join(MEDIA_BASE_URL, path)
+
+    private fun isRunningOnEmulator(): Boolean {
+        val fingerprint =
+            Build.FINGERPRINT
+                .orEmpty()
+                .lowercase()
+
+        val model =
+            Build.MODEL
+                .orEmpty()
+                .lowercase()
+
+        val product =
+            Build.PRODUCT
+                .orEmpty()
+                .lowercase()
+
+        val hardware =
+            Build.HARDWARE
+                .orEmpty()
+                .lowercase()
+
+        return fingerprint.startsWith(
+            "generic"
+        ) ||
+            fingerprint.contains(
+                "emulator"
+            ) ||
+            model.contains(
+                "emulator"
+            ) ||
+            model.contains(
+                "android sdk built for"
+            ) ||
+            product.contains(
+                "sdk_gphone"
+            ) ||
+            product.contains(
+                "emulator"
+            ) ||
+            hardware.contains(
+                "goldfish"
+            ) ||
+            hardware.contains(
+                "ranchu"
+            )
+    }
 
     private fun join(base: String, path: String): String =
         base.trimEnd('/') + if (path.startsWith('/')) path else "/$path"
