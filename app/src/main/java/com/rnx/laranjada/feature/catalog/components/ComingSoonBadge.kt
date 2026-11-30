@@ -35,15 +35,15 @@ fun ComingSoonBadge(
 
                     shape =
                         RoundedCornerShape(
-                            if (compact) 4.dp else 5.dp
+                            if (compact) 3.dp else 5.dp
                         )
                 )
                 .padding(
                     horizontal =
-                        if (compact) 6.dp else 8.dp,
+                        if (compact) 5.dp else 8.dp,
 
                     vertical =
-                        if (compact) 1.dp else 4.dp
+                        if (compact) 0.dp else 4.dp
                 )
     ) {
         Text(
@@ -54,7 +54,7 @@ fun ComingSoonBadge(
                 ComingSoonContentColor,
 
             fontSize =
-                if (compact) 9.sp else 11.sp
+                if (compact) 8.sp else 11.sp
         )
     }
 }

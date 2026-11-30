@@ -130,14 +130,14 @@ fun LandscapeMediaCard(
                         .padding(
                             start =
                                 if (compactComingSoonBadge) {
-                                    6.dp
+                                    5.dp
                                 } else {
                                     8.dp
                                 },
 
                             bottom =
                                 if (compactComingSoonBadge) {
-                                    2.dp
+                                    1.dp
                                 } else {
                                     8.dp
                                 }
